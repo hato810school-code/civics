@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高校受験対策 公民穴埋めアプリ | 第3単元</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent-color: #e11d48;
+            --mask-color: #cbd5e1;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding: 20px 12px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* コントロールボタン */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+            box-shadow: 0 4px 6px rgba(100, 116, 139, 0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* セクション・カード */
+        section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 8px;
+            margin-bottom: 16px;
+            color: #0f172a;
+        }
+
+        p {
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        li:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        /* 穴埋め部分 */
+        .blank {
+            display: inline-block;
+            background-color: var(--mask-color);
+            border-bottom: 2px solid #94a3b8;
+            padding: 1px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+            transition: all 0.15s ease;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+
+        .blank .num {
+            color: #475569;
+            font-size: 0.85rem;
+            margin-right: 2px;
+        }
+
+        .blank .ans {
+            visibility: hidden;
+            color: transparent;
+        }
+
+        .blank.revealed {
+            background-color: #fef2f2;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .blank.revealed .num {
+            color: var(--accent-color);
+        }
+
+        .blank.revealed .ans {
+            visibility: visible;
+            color: var(--accent-color);
+        }
+
+        /* 記述問題用スタイル */
+        .desc-item {
+            margin-bottom: 18px;
+        }
+        .desc-q {
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .desc-box {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+        .desc-btn {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            font-weight: 600;
+        }
+        .desc-a {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            color: #1e293b;
+            font-size: 0.9rem;
+        }
+        .desc-a strong {
+            color: #15803d;
+        }
+
+        .desc-box.revealed {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .desc-box.revealed .desc-btn {
+            display: none;
+        }
+        .desc-box.revealed .desc-a {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .sub-note {
+            display: block;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: normal;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>高校受験対策 公民穴埋め暗記アプリ</h1>
+        <div class="subtitle">第3単元：家族・地域社会と社会集団</div>
+    </header>
+
+    <div class="controls">
+        <button class="btn" onclick="toggleAll(true)">すべて表示</button>
+        <button class="btn btn-secondary" onclick="toggleAll(false)">すべて隠す</button>
+    </div>
+
+    <!-- セクション1 -->
+    <section>
+        <h2>1. 家族の変化と世帯の多様化</h2>
+        <p>
+            人間が生まれて最初に所属する最も小さな社会集団を 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">①</span><span class="ans">家族</span></span> 
+            といい、血縁関係のある人々を 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">②</span><span class="ans">親族</span></span> といいます。
+        </p>
+        
+        <ul>
+            <li>
+                現代の日本では、一人暮らしの世帯である 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">③</span><span class="ans">単身世帯</span></span> 
+                が激増しており、特に高齢者の孤立が深刻な社会問題になっています。
+            </li>
+            <li>
+                かつて家族内で行われていた育児や介護、食事の用意などを、外部の保育所や介護サービス、外食産業などに依存するようになる現象を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">④</span><span class="ans">家族の機能の社会化</span></span> という。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション2 -->
+    <section>
+        <h2>2. 地域社会の変容と人口問題（地理・公民複合）</h2>
+        <p>私たちが暮らす地域社会では、人口の偏りによって様々な課題が生じています。</p>
+        
+        <ul>
+            <li>
+                同じ地域に住む住民が、防犯・防災や環境美化、親睦のために自主的に組織している住民組織を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑤</span><span class="ans">自治会</span></span>（または町内会）という。
+            </li>
+            <li>
+                地方の農山漁村などで人口が激減し、地域社会の維持が困難になる状態を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑥</span><span class="ans">過疎</span></span> といい、逆に都市部で人口が集中しすぎている状態を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑦</span><span class="ans">過密</span></span> という。
+            </li>
+            <li>
+                過疎化が進んだ結果、65歳以上の高齢者が住民の半数を超え、冠婚葬祭や災害時の協力など共同体としての維持が限界に達した集落を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑧</span><span class="ans">限界集落</span></span> という。
+            </li>
+            <li>
+                過疎地域対策として、都市部へ出た人が故郷の地方へ戻る 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑨</span><span class="ans">Uターン</span></span> 現象や、都市部の住民が別の地方へ移住する Iターン 現象の促進が進められている。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション3 -->
+    <section>
+        <h2>3. 住民の自発的な活動と社会集団</h2>
+        <p>行政（国や自治体）の支援だけに頼らず、自発的に社会課題を解決しようとする集団が注目されています。</p>
+        
+        <ul>
+            <li>
+                報酬を目的とせず、自発的に社会や他人のために貢献する個人の活動を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑩</span><span class="ans">ボランティア</span></span> 活動という。
+            </li>
+            <li>
+                福祉や環境保護などの社会貢献活動を、利益を目的とせず組織的に行う特定非営利活動法人のことを、アルファベット3文字で 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑪</span><span class="ans">NPO</span></span> という。
+                <span class="sub-note">※国境を越えて地球規模で活動する民間組織はNGO（非政府組織）と呼び、地域社会中心のNPOと区別されます。</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション4 -->
+    <section>
+        <h2>4. 社会のきまりと公共の視点</h2>
+        <p>多くの社会集団が共存するためには、対立を避けて合意をつくるための「きまり」が必要です。</p>
+        
+        <ul>
+            <li>
+                社会の秩序を保つために人々が守るべきルールの総称を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑫</span><span class="ans">社会規範</span></span> といい、慣習や道徳、法などの種類がある。
+            </li>
+            <li>
+                社会規範のうち、国家によって認められ、違反した場合には罰則などの強制力が働く最も厳格なきまりを 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑬</span><span class="ans">法</span></span> という。
+            </li>
+            <li>
+                個人の私的な利益（私益）に対して、社会全体に共通する利益のことを 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑭</span><span class="ans">公共</span></span>（または公益）という。
+                <span class="sub-note">※「個人の権利」と「みんなの利益」が対立したとき、それらを調整する役割を「公共の福祉」と呼びます。</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション5：記述演習 -->
+    <section>
+        <h2>✍️ 入試突破のための記述演習</h2>
+        
+        <div class="desc-item">
+            <div class="desc-q">問1. NPO（特定非営利活動法人）が地域社会において果たす役割について、行政（国や自治体）と比較した際の特徴を説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「行政では法律や予算の制約で対応が難しい、地域ごとの細かなニーズや課題に対して、非営利で柔軟かつ迅速に活動できる特徴。」</strong></div>
+            </div>
+        </div>
+
+        <div class="desc-item">
+            <div class="desc-q">問2. 社会のきまり（社会規範）の中で、「法」が「道徳」や「慣習」と異なる最大の特徴を説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「個人の良心や社会の批判にとどまらず、破った場合には国家による強制力（罰則や制裁など）をもってルールに従わせることができる点。」</strong></div>
+            </div>
+        </div>
+
+        <div class="desc-item">
+            <div class="desc-q">問3. 地方の「限界集落」において、高齢化や過疎化が進むことでコミュニティの維持にどのような課題が生じるか説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「現役世代の不足により、防災・防犯などの地域での助け合いが困難になり、伝統行事やインフラ（道路や水道など）の共同維持ができなくなる課題。」</strong></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function toggleAll(open) {
+        const blanks = document.querySelectorAll('.blank');
+        const descBoxes = document.querySelectorAll('.desc-box');
+        
+        blanks.forEach(el => {
+            if (open) {
+                el.classList.add('revealed');
+            } else {
+                el.classList.remove('revealed');
+            }
+        });
+
+        descBoxes.forEach(el => {
+            if (open) {
+                el.classList.add('revealed');
+            } else {
+                el.classList.remove('revealed');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
