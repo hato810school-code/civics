@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高校受験対策 公民穴埋めアプリ | 第2単元</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent-color: #e11d48;
+            --mask-color: #cbd5e1;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding: 20px 12px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* コントロールボタン */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+            box-shadow: 0 4px 6px rgba(100, 116, 139, 0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* セクション・カード */
+        section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 8px;
+            margin-bottom: 16px;
+            color: #0f172a;
+        }
+
+        p {
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        li:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        /* 穴埋め部分 */
+        .blank {
+            display: inline-block;
+            background-color: var(--mask-color);
+            border-bottom: 2px solid #94a3b8;
+            padding: 1px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+            transition: all 0.15s ease;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+
+        .blank .num {
+            color: #475569;
+            font-size: 0.85rem;
+            margin-right: 2px;
+        }
+
+        .blank .ans {
+            visibility: hidden;
+            color: transparent;
+        }
+
+        .blank.revealed {
+            background-color: #fef2f2;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .blank.revealed .num {
+            color: var(--accent-color);
+        }
+
+        .blank.revealed .ans {
+            visibility: visible;
+            color: var(--accent-color);
+        }
+
+        /* 記述問題用スタイル */
+        .desc-item {
+            margin-bottom: 18px;
+        }
+        .desc-q {
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .desc-box {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+        .desc-btn {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            font-weight: 600;
+        }
+        .desc-a {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            color: #1e293b;
+            font-size: 0.9rem;
+        }
+        .desc-a strong {
+            color: #15803d;
+        }
+
+        .desc-box.revealed {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .desc-box.revealed .desc-btn {
+            display: none;
+        }
+        .desc-box.revealed .desc-a {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .sub-note {
+            display: block;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: normal;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>高校受験対策 公民穴埋め暗記アプリ</h1>
+        <div class="subtitle">第2単元：文化の多様性と日本の伝統</div>
+    </header>
+
+    <div class="controls">
+        <button class="btn" onclick="toggleAll(true)">すべて表示</button>
+        <button class="btn btn-secondary" onclick="toggleAll(false)">すべて隠す</button>
+    </div>
+
+    <!-- セクション1 -->
+    <section>
+        <h2>1. 文化の意味と日本の伝統文化</h2>
+        <p>
+            人間が自然に働きかけ、生活を豊かにし、より良く生きるために作り出してきた、言語、宗教、芸術、学問、生活様式などの総称を 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">①</span><span class="ans">文化</span></span> 
+            といいます。
+        </p>
+        
+        <ul>
+            <li>
+                長い歴史の中で育まれ、世代を超えて受け継がれてきた、その国や地域に固有の文化を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">②</span><span class="ans">伝統文化</span></span> という。
+            </li>
+            <li>
+                正月、ひな祭り、お盆など、日本の季節や生活の節目に合わせて毎年行われる決まった行事を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">③</span><span class="ans">年中行事</span></span> という。
+            </li>
+            <li>
+                室町時代に観阿弥・世阿弥らによって大成した「能」や「狂言」、江戸時代に発展した「歌舞伎」や「人形浄瑠璃」などの総称を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">④</span><span class="ans">伝統芸能</span></span> という。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション2 -->
+    <section>
+        <h2>2. 日本の多様な地域文化と世界の遺産</h2>
+        <p>日本は南北に長く、地域ごとに多様な気候や歴史があるため、独自の固有文化が育まれてきました。</p>
+        
+        <ul>
+            <li>
+                北海道を中心に先住民族が育んできた、自然界のすべてのものに神（カムイ）が宿ると考える独自の文化を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑤</span><span class="ans">アイヌ文化</span></span> という。
+            </li>
+            <li>
+                沖縄県を中心に、かつての琉球王国が中国や東南アジア諸国との熱心な交易・交流の中で生み出した文化を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑥</span><span class="ans">琉球文化</span></span> という。
+            </li>
+            <li>
+                ユネスコ（国連教育科学文化機関）の条約に基づき、人類共通の財産として保護される「文化遺産」や「自然遺産」の総称を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑦</span><span class="ans">世界遺産</span></span> という。
+            </li>
+            <li>
+                形を持たない芸能、伝統工芸技術、社会的な慣習などが対象で、日本の「和食」や「和紙」なども登録されているユネスコの枠組みを 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑧</span><span class="ans">無形文化遺産</span></span> という。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション3 -->
+    <section>
+        <h2>3. 世界の宗教と日本人の宗教観</h2>
+        <p>宗教は、人々の道徳観や生活様式（食事の制限や衣服のきまりなど）に決定的な影響を与えています。</p>
+        
+        <ul>
+            <li>
+                紀元前5世紀頃にシャカ（釈迦）が開いた宗教で、東アジアや東南アジアに広く普及しているのは 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑨</span><span class="ans">仏教</span></span> である。
+            </li>
+            <li>
+                イエスを救い主とし、世界の宗教の中で最も信者数が多く、欧米を中心に広く信仰されているのは 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑩</span><span class="ans">キリスト教</span></span> である。
+            </li>
+            <li>
+                7世紀にムハンマドが開いた宗教で、唯一神アッラーを信仰し、西アジアや北アフリカ、インドネシア等に広く普及しているのは 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑪</span><span class="ans">イスラム教</span></span> である。
+            </li>
+            <li>
+                日本固有の宗教であり、山や木などの自然万物に神が宿ると考える多神教の宗教を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑫</span><span class="ans">神道</span></span> という。
+                <span class="sub-note">※日本人は、初詣は神社（神道）へ行き、葬式は寺（仏教）で行うなど、複数の宗教を生活に調和させてきた歴史があります。</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション4 -->
+    <section>
+        <h2>4. 文化の多様性とこれからの社会</h2>
+        <ul>
+            <li>
+                世界や地域には、異なる言語、宗教、価値観、生活様式を持った人々がそれぞれ暮らしており、これを 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑬</span><span class="ans">文化の多様性</span></span> という。
+            </li>
+            <li>
+                グローバル化によって外国籍の住民が増える中、異なる文化背景を持つ人々が、互いの違いを認め合い、対等な関係を築いて地域社会で共に生きていくことを 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑭</span><span class="ans">多文化共生</span></span> という。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション5：記述演習 -->
+    <section>
+        <h2>✍️ 入試突破のための記述演習</h2>
+        
+        <div class="desc-item">
+            <div class="desc-q">問1. 日本の伝統文化を保存し、次の世代へ継承していくことにはどのような意義があるか説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「地域の結びつきを強めるとともに、日本の歴史や独自の価値観を伝えることで、世界の文化の多様性にも貢献する意義。」</strong></div>
+            </div>
+        </div>
+
+        <div class="desc-item">
+            <div class="desc-q">問2. 多文化共生社会を実現するために、私たちや地域社会に求められる姿勢を説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「他国の文化や習慣を自分の基準だけで優劣をつけずに正しく理解し、互いの違いを認め合って対等に協力する姿勢。」</strong></div>
+            </div>
+        </div>
+
+        <div class="desc-item">
+            <div class="desc-q">問3. 「アイヌ施策推進法」が制定された目的を、文化や民族の観点から説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「アイヌの人々の民族としての誇りを尊重し、固有の言語や伝統文化を保存・振興して、多様な文化を持つ豊かな社会を実現するため。」</strong></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function toggleAll(open) {
+        const blanks = document.querySelectorAll('.blank');
+        const descBoxes = document.querySelectorAll('.desc-box');
+        
+        blanks.forEach(el => {
+            if (open) {
+                el.classList.add('revealed');
+            } else {
+                el.classList.remove('revealed');
+            }
+        });
+
+        descBoxes.forEach(el => {
+            if (open) {
+                el.classList.add('revealed');
+            } else {
+                el.classList.remove('revealed');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

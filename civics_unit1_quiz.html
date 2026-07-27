@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高校受験対策 公民穴埋めアプリ | 第1単元</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent-color: #e11d48;
+            --mask-color: #cbd5e1;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            padding: 20px 12px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* コントロールボタン */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+            box-shadow: 0 4px 6px rgba(100, 116, 139, 0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* セクション・カード */
+        section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 8px;
+            margin-bottom: 16px;
+            color: #0f172a;
+        }
+
+        p {
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        li:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        /* 💡 穴埋め部分（空欄そのものをタップする新仕様） */
+        .blank {
+            display: inline-block;
+            background-color: var(--mask-color);
+            border-bottom: 2px solid #94a3b8;
+            padding: 1px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+            transition: all 0.15s ease;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+
+        .blank .num {
+            color: #475569;
+            font-size: 0.85rem;
+            margin-right: 2px;
+        }
+
+        .blank .ans {
+            visibility: hidden; /* 幅を維持したまま文字を隠す */
+            color: transparent;
+        }
+
+        /* タップされて正解が表示された状態 */
+        .blank.revealed {
+            background-color: #fef2f2;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .blank.revealed .num {
+            color: var(--accent-color);
+        }
+
+        .blank.revealed .ans {
+            visibility: visible;
+            color: var(--accent-color);
+        }
+
+        /* 記述問題用スタイル */
+        .desc-item {
+            margin-bottom: 18px;
+        }
+        .desc-q {
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .desc-box {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+        .desc-btn {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            font-weight: 600;
+        }
+        .desc-a {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            color: #1e293b;
+            font-size: 0.9rem;
+        }
+        .desc-a strong {
+            color: #15803d;
+        }
+
+        /* 記述問題が表示された時 */
+        .desc-box.revealed {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .desc-box.revealed .desc-btn {
+            display: none;
+        }
+        .desc-box.revealed .desc-a {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .note {
+            display: block;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: normal;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>高校受験対策 公民穴埋め暗記アプリ</h1>
+        <div class="subtitle">第1単元：現代社会の特色と私たちの生活</div>
+    </header>
+
+    <div class="controls">
+        <button class="btn" onclick="toggleAll(true)">すべて表示</button>
+        <button class="btn btn-secondary" onclick="toggleAll(false)">すべて隠す</button>
+    </div>
+
+    <!-- セクション1 -->
+    <section>
+        <h2>1. 社会集団と問題解決のルール</h2>
+        <p>
+            人間は一人では生きられず、家族や学校、地域、国家などの 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">①</span><span class="ans">社会集団</span></span> 
+            をつくって生活しています。そこでの意見のくい違い（ 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">②</span><span class="ans">対立</span></span> 
+            ）を解決してみんなが納得する 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">③</span><span class="ans">合意</span></span> 
+            を目指すとき、2つの重要な判断基準があります。
+        </p>
+        
+        <ul>
+            <li>
+                無駄を省いて、時間・お金・労力を有効に使うという視点を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">④</span><span class="ans">効率</span></span> という。
+            </li>
+            <li>
+                手続きのきまりやルールが公平か、不当に不利益を被る人がいないかという視点を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑤</span><span class="ans">公正</span></span> という。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション2 -->
+    <section>
+        <h2>2. 情報化社会の光と影</h2>
+        <p>
+            情報通信技術（ 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑥</span><span class="ans">ICT</span></span> 
+            ）の発展により、大量の情報が大きな価値を持つ 
+            <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑦</span><span class="ans">高度情報通信社会</span></span> 
+            が到来しました。
+        </p>
+        
+        <ul>
+            <li>
+                情報を鵜呑みにせず、客観的に信憑性を確かめて正しく活用する能力を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑧</span><span class="ans">メディア・リテラシー</span></span> という。
+            </li>
+            <li>
+                情報技術を利用できる人とできない人の間で生じる、経済的・社会的な格差を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑨</span><span class="ans">デジタル・デバイド</span></span> という。
+            </li>
+            <li>
+                他人の創作物を守る「著作権」や「特許権」などの総称を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑩</span><span class="ans">知的財産権</span></span> という。
+            </li>
+            <li>
+                個人の権利を守るため、事業者に個人情報の厳重管理を義務付けた法律は 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑪</span><span class="ans">個人情報保護法</span></span> である。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション3 -->
+    <section>
+        <h2>3. グローバル化と多文化社会</h2>
+        <p>人、モノ、お金、情報が国境を越えて自由に移動し、世界の一体化が進むこと。</p>
+        
+        <ul>
+            <li>
+                世界各地に支社や工場を持ち、地球規模で活動する企業を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑫</span><span class="ans">多国籍企業</span></span> という。
+            </li>
+            <li>
+                各国が自国の得意な産業に集中し、互いに貿易で補い合う仕組みを 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑬</span><span class="ans">国際分業</span></span> という。
+            </li>
+            <li>
+                国内で消費される食料のうち、国内生産でまかなえる割合を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑭</span><span class="ans">食料自給率</span></span> といい、日本のこの数値は現在約38%と低い。
+            </li>
+            <li>
+                地元で採れた農産物をその地域で消費する 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑮</span><span class="ans">地産地消</span></span> という取り組みが進んでいる。
+            </li>
+            <li>
+                異なる言語や習慣を持つ人々が、互いの文化を認め合って共に生きる社会を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑖</span><span class="ans">多文化社会</span></span> という。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション4 -->
+    <section>
+        <h2>4. 少子高齢化と日本の人口減少・家族</h2>
+        <ul>
+            <li>
+                1人の女性が一生の間に産む子どもの数の平均値を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑰</span><span class="ans">合計特殊出生率</span></span> という。
+            </li>
+            <li>
+                経済活動を支える中心となる15歳以上65歳未満の人口を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑱</span><span class="ans">生産年齢人口</span></span> という。
+            </li>
+            <li>
+                総人口に占める65歳以上の高齢者の割合が21％を超えた社会を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑲</span><span class="ans">超高齢社会</span></span> といい、日本はすでにこれに該当する。
+            </li>
+            <li>
+                夫婦のみ、あるいは「親と未婚の子」だけで構成される、現代日本に最も多い家族形態を 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">⑳</span><span class="ans">核家族</span></span> という。
+            </li>
+            <li>
+                年齢や障害の有無に関わらず、すべての人が使いやすいように製品や街をデザインすることを 
+                <span class="blank" onclick="this.classList.toggle('revealed')"><span class="num">㉑</span><span class="ans">ユニバーサルデザイン</span><span class="note">※最初から障壁を作らない設計。</span></span> という。
+            </li>
+        </ul>
+    </section>
+
+    <!-- セクション5：記述演習 -->
+    <section>
+        <h2>✍️ 入試突破のための記述演習</h2>
+        
+        <div class="desc-item">
+            <div class="desc-q">問1. 「公正」の視点からルールを評価するとはどういうことか説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「手続きに参加する機会が平等であり、不当に不利益を被る人がいないかを確かめること」</strong></div>
+            </div>
+        </div>
+
+        <div class="desc-item">
+            <div class="desc-q">問2. 情報化（ICTの活用）が、少子高齢化社会の課題をどう解決するか説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「ICTを活用することで、医療のオンライン化や高齢者の見守りが可能になり、労働力不足を補うことができる」</strong></div>
+            </div>
+        </div>
+
+        <div class="desc-item">
+            <div class="desc-q">問3. 日本の食料自給率が低いことによる、国際的なリスクを説明せよ。</div>
+            <div class="desc-box" onclick="this.classList.toggle('revealed')">
+                <div class="desc-btn">タップで模範解答を表示</div>
+                <div class="desc-a">👉 <strong>「国際情勢の悪化や海外の不作により、食料の輸入がストップした際に、国内の食料供給が滞るリスク」</strong></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // すべてを開く・閉じる機能の制御
+    function toggleAll(open) {
+        const blanks = document.querySelectorAll('.blank');
+        const descBoxes = document.querySelectorAll('.desc-box');
+        
+        blanks.forEach(el => {
+            if (open) {
+                el.classList.add('revealed');
+            } else {
+                el.classList.remove('revealed');
+            }
+        });
+
+        descBoxes.forEach(el => {
+            if (open) {
+                el.classList.add('revealed');
+            } else {
+                el.classList.remove('revealed');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
